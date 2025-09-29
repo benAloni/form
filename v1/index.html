@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>אשף השוואת ביטוחים – דמו מקצועי</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.css">
+  <link rel="stylesheet" href="assets/css/animate.min.css">
+  <link rel="stylesheet" href="assets/css/fontawesome-all.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" type="text/css" href="assets/css/colors/switch.css">
+  <link href="assets/css/colors/color-2.css" rel="alternate stylesheet" type="text/css" title="color-2">
+  <link href="assets/css/colors/color-3.css" rel="alternate stylesheet" type="text/css" title="color-3">
+  <link href="assets/css/colors/color-4.css" rel="alternate stylesheet" type="text/css" title="color-4">
+  <link href="assets/css/colors/color-5.css" rel="alternate stylesheet" type="text/css" title="color-5">
+  <style>
+    /* שיפורי UI/אנימציה – שומרים על מסגרת העיצוב */
+    body{font-family:Heebo, Rubik, Arial, sans-serif;background:linear-gradient(180deg,#f6f7fb,#fff)}
+    .hint{color:#6b7280;font-size:12px}
+    .compare-grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:576px){.compare-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:992px){.compare-grid{grid-template-columns:repeat(3,1fr)}}
+    .insurer-card{border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 8px 22px rgba(2,6,23,.05);padding:16px;display:flex;flex-direction:column;gap:10px}
+    .badge-brand{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800}
+    .price{font-size:22px;font-weight:800}
+    .perk{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #e5e7eb;border-radius:999px;font-size:12px;color:#475569;background:#f8fafc;margin:0 6px 6px 0}
+    .actions ul{display:flex;gap:8px;flex-wrap:wrap}
+    .step-box .row.g-3>[class^="col-"], .form-inner-area .form-control{min-height:44px}
+    .fade-up{animation:fadeUp .6s ease both}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    /* מסך פתיחה */
+    .hero{min-height:62vh;display:grid;place-items:center;background:radial-gradient(1200px 600px at 50% -10%, #eef2ff, transparent)}
+    .headline{font-weight:900;letter-spacing:-.5px}
+    .pulse{animation:pulse 1.6s ease-in-out infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+    /* מסך טעינה */
+    .loading-wrap{min-height:45vh;display:grid;place-items:center}
+    .dot{width:10px;height:10px;border-radius:50%;background:#3b82f6;display:inline-block;margin:0 3px;animation:bounce .9s infinite alternate}
+    .dot:nth-child(2){animation-delay:.15s}
+    .dot:nth-child(3){animation-delay:.3s}
+    @keyframes bounce{to{transform:translateY(-6px);opacity:.7}}
+    .donut{width:160px;height:160px}
+    .donut .ring{stroke:#e5e7eb}
+    .donut .seg{stroke:#22c55e;transition:stroke-dasharray .8s ease}
+    .save-chip{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;border:1px solid #bbf7d0;color:#065f46;border-radius:999px;padding:6px 10px;font-size:12px}
+  .donut.spin{animation:spin 6s linear infinite}
+    @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div id="switch-color" class="color-switcher" style="display:none"></div>
+  <div class="wrapper">
+    <div class="steps-area steps-area-fixed">
+      <div class="image-holder"><img src="assets/img/side-img.jpg" alt=""></div>
+      <div class="steps clearfix">
+        <ul class="tablist multisteps-form__progress" id="progressDots">
+          <li class="multisteps-form__progress-btn js-active current"><span>0</span></li>
+          <li class="multisteps-form__progress-btn"><span>1</span></li>
+          <li class="multisteps-form__progress-btn"><span>2</span></li>
+          <li class="multisteps-form__progress-btn"><span>3</span></li>
+          <li class="multisteps-form__progress-btn"><span>4</span></li>
+          <li class="multisteps-form__progress-btn last"><span>5</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <form class="multisteps-form__form" action="#" id="wizard" method="POST">
+      <div class="form-area position-relative">
+        <!-- STEP 0 – מסך פתיחה עם אנימציה -->
+        <div class="multisteps-form__panel js-active" data-animation="slideHorz" id="step0">
+          <div class="wizard-forms">
+            <div class="inner clearfix hero">
+              <div class="text-center fade-up">
+                <div class="save-chip mb-3"><i class="fa fa-bolt"></i> חסכון חכם בזמן אמת</div>
+                <h1 class="headline mb-2">בוא נתחיל</h1>
+                <p class="hint mb-4">ממלאים כמה פרטים קצרים · מקבלים הצעות מוערכות · בוחרים איך ממשיכים</p>
+                <button type="button" class="btn btn-primary px-4 py-2 pulse" id="startWizard">התחל עכשיו</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 1 – בחירת מוצר ושאלות (מורחב) -->
+        <div class="multisteps-form__panel" data-animation="slideHorz" id="step1">
+          <div class="wizard-forms">
+            <div class="inner pb-100 clearfix">
+              <div class="form-content pera-content">
+                <div class="step-inner-content">
+                  <span class="step-no">שלב 1</span>
+                  <h2>הגדרות בסיס להצעת מחיר מוערכת</h2>
+                  <p class="hint">דמו – נתונים פיקטיביים בלבד.</p>
+
+                  <!-- בחירת מוצר -->
+                  <div class="step-box">
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <label class="step-box-content bg-white text-center relative-position active">
+                          <span class="step-box-icon"><img src="assets/img/d1.png" alt=""></span>
+                          <span class="step-box-text">ביטוח חיים</span>
+                          <span class="service-check-option"><span><input type="radio" name="product" value="life" checked></span></span>
+                        </label>
+                      </div>
+                      <div class="col-md-4">
+                        <label class="step-box-content bg-white text-center relative-position">
+                          <span class="step-box-icon"><img src="assets/img/d2.png" alt=""></span>
+                          <span class="step-box-text">ביטוח נסיעות</span>
+                          <span class="service-check-option"><span><input type="radio" name="product" value="travel"></span></span>
+                        </label>
+                      </div>
+                      <div class="col-md-4">
+                        <label class="step-box-content bg-white text-center relative-position">
+                          <span class="step-box-icon"><img src="assets/img/d3.png" alt=""></span>
+                          <span class="step-box-text">ביטוח רכב</span>
+                          <span class="service-check-option"><span><input type="radio" name="product" value="auto"></span></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- שדות משותפים + דינמיים -->
+                    <div class="row g-3 mt-3">
+                      <div class="col-12 col-md-3">
+                        <label class="form-label">טווח גיל</label>
+                        <select id="age_band" class="form-control">
+                          <option value="18-30">18–30</option>
+                          <option value="31-45" selected>31–45</option>
+                          <option value="46-60">46–60</option>
+                          <option value="61-75">61–75</option>
+                        </select>
+                      </div>
+                      <div class="col-12 col-md-3">
+                        <label class="form-label">מעשן</label>
+                        <select id="smoker" class="form-control">
+                          <option value="no" selected>לא</option>
+                          <option value="yes">כן</option>
+                        </select>
+                      </div>
+                      <div class="col-12 col-md-3" id="coverageWrap">
+                        <label class="form-label">סכום ביטוח</label>
+                        <select id="coverage_band" class="form-control">
+                          <option value="100k">₪100k</option>
+                          <option value="250k" selected>₪250k</option>
+                          <option value="500k">₪500k</option>
+                          <option value="1m">₪1m</option>
+                        </select>
+                      </div>
+                      <!-- דינמי: רכב -->
+                      <div class="col-12 col-md-3" id="carYearWrap">
+                        <label class="form-label">שנת רכב</label>
+                        <select id="car_year" class="form-control">
+                          <option>2021</option><option>2020</option><option selected>2019</option><option>2018</option><option>2017</option>
+                        </select>
+                      </div>
+                      <div class="col-12 col-md-3" id="drivingExpWrap">
+                        <label class="form-label">ותק נהיגה</label>
+                        <select id="driving_exp" class="form-control">
+                          <option value=">3" selected>מעל 3 שנים</option>
+                          <option value="1-3">1–3 שנים</option>
+                          <option value="<1"><שנה</option>
+                        </select>
+                      </div>
+                      <div class="col-12 col-md-3" id="claimsWrap">
+                        <label class="form-label">עבר תביעות (3 שנים)</label>
+                        <select id="claims" class="form-control">
+                          <option value="0" selected>ללא</option>
+                          <option value="1">תביעה אחת</option>
+                          <option value=">=2">שתיים ומעלה</option>
+                        </select>
+                      </div>
+                      <!-- דינמי: נסיעות -->
+                      <div class="col-12 col-md-3" id="travelDestWrap">
+                        <label class="form-label">יעד נסיעה</label>
+                        <select id="travel_dest" class="form-control">
+                          <option value="EU" selected>אירופה</option>
+                          <option value="US">ארה"ב</option>
+                          <option value="AS">אסיה</option>
+                        </select>
+                      </div>
+                      <div class="col-12 col-md-3" id="travelDaysWrap">
+                        <label class="form-label">משך נסיעה (ימים)</label>
+                        <select id="travel_days" class="form-control">
+                          <option>5</option><option>7</option><option selected>10</option><option>14</option><option>21</option>
+                        </select>
+                      </div>
+                      <!-- דינמי: חיים -->
+                      <div class="col-12 col-md-3" id="maritalWrap">
+                        <label class="form-label">מצב משפחתי</label>
+                        <select id="marital" class="form-control">
+                          <option value="single" selected>רווק/ה</option>
+                          <option value="married">נשוי/אה</option>
+                        </select>
+                      </div>
+                      <div class="col-12 col-md-3" id="jobRiskWrap">
+                        <label class="form-label">סיכון תעסוקתי</label>
+                        <select id="job_risk" class="form-control">
+                          <option value="low" selected>נמוך</option>
+                          <option value="med">בינוני</option>
+                          <option value="high">גבוה</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-items-center gap-2 mt-3">
+                    <button type="button" class="btn btn-primary px-4" id="goResults">חשב הצעות</button>
+                    <span class="hint">המערכת תחשב טווחי מחיר ותציג השוואה</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP L – טעינה/בדיקה מול חברות (דמו) -->
+        <div class="multisteps-form__panel" data-animation="slideHorz" id="stepL">
+          <div class="wizard-forms">
+            <div class="inner clearfix loading-wrap text-center">
+              <div>
+                <div class="mb-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <h3 class="mb-2">בודקים מול חברות הביטוח…</h3>
+                <p class="hint mb-4">המערכת שלנו משווה מסלולים בזמן אמת כדי למצוא את המחיר המשתלם לך</p>
+                <div class="d-flex justify-content-center mb-2 position-relative">
+                  <svg class="donut spin" viewBox="0 0 36 36">
+                    <defs>
+                      <linearGradient id="gradSave" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#22c55e"/>
+                        <stop offset="100%" stop-color="#16a34a"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="ring" cx="18" cy="18" r="16" fill="transparent" stroke-width="2"/>
+                    <circle id="donutSeg" class="seg" cx="18" cy="18" r="16" fill="transparent" stroke-width="2" stroke="url(#gradSave)" stroke-dasharray="0 100" stroke-linecap="round"/>
+                  </svg>
+                  <div class="position-absolute top-50 start-50 translate-middle" style="min-width:120px">
+                    <div id="savePercent" style="font-weight:900;font-size:28px;line-height:1">0%</div>
+                    <div class="hint">אחוז חיסכון</div>
+                  </div>
+                </div>
+                <div id="saveCopy" class="hint mb-2">חיסכון שנתי משוער: ₪0</div>
+                <div class="d-flex justify-content-center gap-3">
+                  <div class="save-chip"><i class="fa fa-chart-line"></i> מחשבים פרמיות…</div>
+                  <div class="save-chip"><i class="fa fa-shield-alt"></i> משווים תנאים…</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2 – תוצאות -->
+        <div class="multisteps-form__panel" data-animation="slideHorz" id="step2">
+          <div class="wizard-forms">
+            <div class="inner pb-100 clearfix">
+              <div class="form-content pera-content">
+                <div class="step-inner-content">
+                  <span class="step-no bottom-line">שלב 2</span>
+                  <div class="step-progress float-right"><span>2 מתוך 5 הושלמו</span><div class="step-progress-bar"><div class="progress"><div class="progress-bar"></div></div></div></div>
+                  <h2>התוצאות עבורך</h2>
+                  <p class="hint">טווחי מחיר מוערכים לחברות לדוגמה.</p>
+                  <div class="compare-grid" id="compareGrid"></div>
+                  <p class="hint mt-2">* המחיר הסופי יקבע באתר החברה לאחר אימות פרטים.</p>
+                </div>
+              </div>
+            </div>
+            <div class="actions"><ul><li><span class="js-btn-prev" id="back1" title="BACK"><i class="fa fa-arrow-left"></i> חזרה </span></li><li><span class="js-btn-next" id="toLead" title="NEXT">המשך <i class="fa fa-arrow-right"></i></span></li></ul></div>
+          </div>
+        </div>
+
+        <!-- STEP 3 – ליד -->
+        <div class="multisteps-form__panel" data-animation="slideHorz" id="step3">
+          <div class="wizard-forms">
+            <div class="inner pb-100 clearfix">
+              <div class="form-content pera-content">
+                <div class="step-inner-content">
+                  <span class="step-no bottom-line">שלב 3</span>
+                  <div class="step-progress float-right"><span>3 מתוך 5 הושלמו</span><div class="step-progress-bar"><div class="progress"><div class="progress-bar" style="width:40%"></div></div></div></div>
+                  <h2>השארת פרטים לסוכן (דמו)</h2>
+                  <p class="hint">במערכת חיה – נשלח למייל הסוכן יחד עם סיכום ההצעה.</p>
+                  <div class="form-inner-area">
+                    <input type="text" name="full_name" class="form-control required" minlength="2" placeholder="שם מלא *" required>
+                    <input type="email" name="email" class="form-control required" placeholder="אימייל *" required>
+                    <input type="text" name="phone" class="form-control" placeholder="טלפון">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="actions"><ul><li><span class="js-btn-prev" title="BACK"><i class="fa fa-arrow-left"></i> חזרה </span></li><li><span class="js-btn-next" id="toBooking" title="NEXT">הבא <i class="fa fa-arrow-right"></i></span></li></ul></div>
+          </div>
+        </div>
+
+        <!-- STEP 4 – פגישה -->
+        <div class="multisteps-form__panel" data-animation="slideHorz" id="step4">
+          <div class="wizard-forms">
+            <div class="inner pb-100 clearfix">
+              <div class="form-content pera-content">
+                <div class="step-inner-content">
+                  <span class="step-no bottom-line">שלב 4</span>
+                  <div class="step-progress float-right"><span>4 מתוך 5 הושלמו</span><div class="step-progress-bar"><div class="progress"><div class="progress-bar" style="width:70%"></div></div></div></div>
+                  <h2>קביעת פגישה (דמו)</h2>
+                  <div class="step-content-area">
+                    <div class="date-picker date datepicker"><input type="text" name="date" class="form-control" placeholder="בחר תאריך"><div class="input-group-append"><span>הוסף שעה</span></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="actions"><ul><li><span class="js-btn-prev" title="BACK"><i class="fa fa-arrow-left"></i> חזרה </span></li><li><span class="js-btn-next" id="toEnd" title="NEXT">הבא <i class="fa fa-arrow-right"></i></span></li></ul></div>
+          </div>
+        </div>
+
+        <!-- STEP 5 – סיום -->
+        <div class="multisteps-form__panel" data-animation="slideHorz" id="step5">
+          <div class="wizard-forms">
+            <div class="inner pb-100 clearfix">
+              <div class="form-content pera-content">
+                <div class="step-inner-content">
+                  <span class="step-no bottom-line">שלב 5</span>
+                  <div class="step-progress float-right"><span>5 מתוך 5 הושלמו</span><div class="step-progress-bar"><div class="progress"><div class="progress-bar" style="width:100%"></div></div></div></div>
+                  <h2>זהו – הדמו הושלם</h2>
+                  <p class="hint">במערכת האמיתית: שליחת מייל/מעבר לאתר החברה עם שיוך סוכן.</p>
+                </div>
+              </div>
+            </div>
+            <div class="actions"><ul><li><span class="js-btn-prev" title="BACK"><i class="fa fa-arrow-left"></i> חזרה </span></li><li><button type="submit" title="NEXT">סיום <i class="fa fa-arrow-right"></i></button></li></ul></div>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  </div>
+
+  <script src="assets/js/jquery-3.3.1.min.js"></script>
+  <script src="assets/js/jquery.validate.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+  <script src="assets/js/bootstrap.min.js"></script>
+  <script src="assets/js/conditionize.flexible.jquery.min.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/switch.js"></script>
+  <script>
+    // ---- נתוני דמו ----
+    const PRICING = {
+      base: { '18-30': 48, '31-45': 72, '46-60': 115, '61-75': 210 },
+      smoker: { yes: 1.35, no: 1.0 },
+      coverage: { '100k': 1.0, '250k': 1.5, '500k': 2.2, '1m': 3.8 },
+      autoAdj: { '>3': .95, '1-3': 1.05, '<1': 1.18, 'claims0': 1.0, 'claims1': 1.07, 'claims2+': 1.15, 'yearOld': 1.04 },
+      travelAdj: { EU: 1.0, US: 1.2, AS: .9, daysBase: d=> (1 + (Math.max(d-7,0)*0.03)) },
+      lifeAdj: { single: .98, married: 1.03, low:1.0, med:1.06, high:1.12 },
+      insurers: [
+        { id:'migdal', name:'מגדל', brand:'#0ea5e9', adj:0.95, perks:['כיסוי בסיסי','שירות לקוחות'] },
+        { id:'harel', name:'הראל', brand:'#22c55e', adj:1.00, perks:['כיסוי מורחב','צוות תביעות'] },
+        { id:'phoenix', name:'הפניקס', brand:'#a78bfa', adj:1.08, perks:['הנחה לנהג זהיר','אפליקציה נוחה'] },
+      ],
+      rangePct: .12,
+    };
+
+    function scoreFrom(form, ins){
+      let s = 80;
+      if(form.smoker === 'yes' && ins.id === 'phoenix') s -= 8;
+      if(form.age_band === '31-45' && ins.id === 'migdal') s += 6;
+      if(form.coverage_band === '1m' && ins.id === 'harel') s += 4;
+      if(form.product === 'auto'){
+        if(form.driving_exp === '<1') s -= 6;
+        if(form.claims === '1') s -= 4; else if(form.claims !== '0') s -= 7;
+        if(Number(form.car_year) < 2020) s -= 2;
+      }
+      if(form.product === 'travel'){
+        if(form.travel_dest === 'US') s += 2; // דמו
+      }
+      if(form.product === 'life'){
+        if(form.job_risk === 'high') s -= 6; else if(form.job_risk === 'med') s -= 2;
+      }
+      return Math.max(60, Math.min(97, s));
+    }
+
+    function calcEstimates(form){
+      const base = PRICING.base[form.age_band] || 72;
+      let mult = (PRICING.smoker[form.smoker] || 1) * (PRICING.coverage[form.coverage_band] || 1);
+      if(form.product === 'auto'){
+        mult *= (PRICING.autoAdj[form.driving_exp] || 1);
+        mult *= (form.claims==='0'? PRICING.autoAdj['claims0'] : (form.claims==='1'? PRICING.autoAdj['claims1'] : PRICING.autoAdj['claims2+']));
+        if(Number(form.car_year) < 2020) mult *= PRICING.autoAdj.yearOld;
+      }
+      if(form.product === 'travel'){
+        const d = Number(form.travel_days||7); mult *= PRICING.travelAdj.daysBase(d) * (PRICING.travelAdj[form.travel_dest]||1);
+      }
+      if(form.product === 'life'){
+        mult *= (PRICING.lifeAdj[form.marital]||1) * (PRICING.lifeAdj[form.job_risk]||1);
+      }
+      return PRICING.insurers.map(ins=>{
+        const price = Math.round(base * mult * ins.adj);
+        const delta = Math.round(price * PRICING.rangePct);
+        return { id:ins.id, name:ins.name, brand:ins.brand, perks:ins.perks, score:scoreFrom(form,ins), range:{min:price-delta, max:price+delta} };
+      });
+    }
+
+    function renderCards(results, form){
+      const grid = document.getElementById('compareGrid');
+      grid.innerHTML = '';
+      results.forEach(r=>{
+        const el = document.createElement('div'); el.className = 'insurer-card';
+        el.innerHTML = `
+          <div class="d-flex align-items-center gap-2">
+            <div class="badge-brand" style="background:${r.brand}">${r.name.slice(0,1)}</div>
+            <div><div class="fw-semibold">${r.name}</div><div class="hint">ציון התאמה: <b>${r.score}%</b></div></div>
+          </div>
+          <div>
+            <div class="hint">מחיר מוערך</div>
+            <div class="price">₪ ${r.range.min.toLocaleString()} – ${r.range.max.toLocaleString()}</div>
+            <div class="mt-2">${r.perks.map(p=>`<span class='perk'>${p}</span>`).join('')}</div>
+          </div>
+          <div class="row g-2 mt-2">
+            <div class="col-6"><button class="btn btn-primary w-100 btn-lead" data-insurer="${r.id}">השאר פרטים</button></div>
+            <div class="col-6"><button class="btn btn-outline-secondary w-100 btn-book" data-insurer="${r.id}">קבע פגישה</button></div>
+            <div class="col-6"><button class="btn btn-outline-secondary w-100 btn-call" data-insurer="${r.id}">התקשר</button></div>
+            <div class="col-6"><button class="btn btn-outline-secondary w-100 btn-out" data-insurer="${r.id}">המשך באתר החברה</button></div>
+          </div>
+          <div class="hint">* מעבר לאתר החברה יתבצע עם שיוך סוכן (דמו).</div>`;
+        el.querySelector('.btn-lead').addEventListener('click', ()=> alert('דמו: שליחת ליד במייל לסוכן עבור '+r.name));
+        el.querySelector('.btn-book').addEventListener('click', ()=> alert('דמו: מעבר לקביעת פגישה עם '+r.name));
+        el.querySelector('.btn-call').addEventListener('click', ()=> alert('דמו: חיוג 03-5551234'));
+        el.querySelector('.btn-out').addEventListener('click', ()=>{
+          const q = btoa(unescape(encodeURIComponent(JSON.stringify({ product:form.product, insurer:r.id, inputs:form, estimate:r.range }))));
+          const url = `https://example-insurer.com/${r.id}?partnerId=AGENT123&utm_source=demo&q=${encodeURIComponent(q)}`;
+          window.open(url,'_blank');
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    function setStep(n){
+      const panels = document.querySelectorAll('.multisteps-form__panel');
+      panels.forEach((p,i)=> p.classList.toggle('js-active', i === (n-1)) );
+      const dots = document.querySelectorAll('#progressDots li'); dots.forEach((d,i)=> d.classList.toggle('current', i < n));
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // --- ניווט כולל מסך פתיחה וטעינה ---
+    document.getElementById('startWizard').addEventListener('click', ()=> setStep(2)); // 0->1 (כי 0 נספר)
+
+    function goLoadingAndResults(form){
+      // מעבר למסך טעינה
+      setStep(3); // stepL כאילו שלב 3 (0,1,לודינג=3)
+      // חישוב תוצאות
+      const results = calcEstimates(form);
+      // חישוב חיסכון משוער לדונאט
+      const avg = results.reduce((s,r)=> s + Math.round((r.range.min+r.range.max)/2), 0) / results.length;
+      const best = Math.min(...results.map(r=> r.range.min));
+      const saveYear = Math.max(0, (avg - best) * 12); // דמו: חודשי -> שנתי
+      const pct = Math.min(100, Math.round(((avg - best) / avg) * 100));
+      // עדכון דונאט וטקסט
+      const seg = document.getElementById('donutSeg');
+      seg.setAttribute('stroke-dasharray', `${pct} ${100-pct}`);
+      document.getElementById('saveCopy').innerText = `חיסכון שנתי משוער: ₪${saveYear.toLocaleString()}`;
+      // הדמיית זמני בדיקה
+      setTimeout(()=>{ renderCards(results, form); setStep(4); }, 1600);
+    }
+
+    document.getElementById('goResults').addEventListener('click', ()=>{
+      const product = document.querySelector('input[name="product"]:checked').value;
+      const form = {
+        product,
+        age_band: document.getElementById('age_band').value,
+        smoker: document.getElementById('smoker').value,
+        coverage_band: document.getElementById('coverage_band').value,
+        // רכב
+        car_year: document.getElementById('car_year').value,
+        driving_exp: document.getElementById('driving_exp').value,
+        claims: document.getElementById('claims').value,
+        // נסיעות
+        travel_dest: document.getElementById('travel_dest').value,
+        travel_days: document.getElementById('travel_days').value,
+        // חיים
+        marital: document.getElementById('marital').value,
+        job_risk: document.getElementById('job_risk').value,
+      };
+      goLoadingAndResults(form);
+    });
+
+    document.getElementById('back1').addEventListener('click', ()=> setStep(2));
+    document.getElementById('toLead').addEventListener('click', ()=> setStep(5));
+    document.getElementById('toBooking').addEventListener('click', ()=> setStep(6));
+    document.getElementById('toEnd').addEventListener('click', ()=> setStep(7));
+
+    // הצגה/הסתרה דינמית לפי מוצר
+    function syncProductFields(){
+      const prod = document.querySelector('input[name="product"]:checked').value;
+      const showAuto = prod === 'auto';
+      const showTravel = prod === 'travel';
+      const showLife = prod === 'life';
+      document.getElementById('carYearWrap').style.display = showAuto ? 'block':'none';
+      document.getElementById('drivingExpWrap').style.display = showAuto ? 'block':'none';
+      document.getElementById('claimsWrap').style.display = showAuto ? 'block':'none';
+      document.getElementById('travelDestWrap').style.display = showTravel ? 'block':'none';
+      document.getElementById('travelDaysWrap').style.display = showTravel ? 'block':'none';
+      document.getElementById('maritalWrap').style.display = showLife ? 'block':'none';
+      document.getElementById('jobRiskWrap').style.display = showLife ? 'block':'none';
+      // סכום ביטוח רלוונטי לחיים כברירת מחדל – משאירים מוצג בדמו
+    }
+    document.getElementById('wizard').addEventListener('change', (e)=>{ if(e.target.name==='product'){ syncProductFields(); } });
+    syncProductFields();
+
+    // מניעת שליחה
+    document.getElementById('wizard').addEventListener('submit', (e)=> e.preventDefault());
+  </script>
+<script>
+// --- דריסת פונקציית החישוב כדי להאריך זמן המתנה ולהוסיף אנימציות מתקדמות ---
+(function(){
+  const oldGo = (typeof goLoadingAndResults === 'function') ? goLoadingAndResults : null;
+  window.goLoadingAndResults = function(form){
+    setStep(3); // למסך טעינה
+    const results = calcEstimates(form);
+    const avg = results.reduce((s,r)=> s + Math.round((r.range.min+r.range.max)/2), 0) / results.length;
+    const best = Math.min(...results.map(r=> r.range.min));
+    const saveYear = Math.max(0, (avg - best) * 12);
+    const pctTarget = Math.min(100, Math.round(((avg - best) / avg) * 100));
+
+    const seg = document.getElementById('donutSeg');
+    const pctNode = document.getElementById('savePercent');
+    const copyNode = document.getElementById('saveCopy');
+
+    const start = performance.now();
+    const dur = 3400; // ~3.4s
+    function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+    function raf(ts){
+      const t = Math.min(1, (ts - start) / dur);
+      const e = easeOutCubic(t);
+      const currPct = Math.round(pctTarget * e);
+      const currSave = Math.round(saveYear * e);
+      seg && seg.setAttribute('stroke-dasharray', `${currPct} ${100-currPct}`);
+      pctNode && (pctNode.textContent = currPct + '%');
+      copyNode && (copyNode.textContent = `חיסכון שנתי משוער: ₪${currSave.toLocaleString()}`);
+      if(t < 1) requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    setTimeout(()=>{ renderCards(results, form); setStep(4); }, dur + 600);
+  };
+})();
+</script>
+</body>
+</html>
